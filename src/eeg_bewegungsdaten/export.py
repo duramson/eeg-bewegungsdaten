@@ -49,6 +49,7 @@ from eeg_bewegungsdaten.paths import (
     utc_now,
     write_atomic,
     write_json,
+    write_parquet,
     write_text,
 )
 from eeg_bewegungsdaten.progress import Progress
@@ -205,7 +206,14 @@ def export(
                 written += 1
                 if progress is not None:
                     progress(written, len(files))
-            write_atomic(path, pl.scan_parquet(parts).sink_parquet)
+            # Written once and read often: a higher level and larger row groups than the other
+            # files make the export of 2025 a tenth smaller and take twice as long to write.
+            write_parquet(
+                path,
+                (pl.read_parquet(part) for part in parts),
+                compression_level=9,
+                row_group_rows=1024**2,
+            )
         finally:
             shutil.rmtree(work, ignore_errors=True)
         years_written[str(jahr)] = _summary(path)

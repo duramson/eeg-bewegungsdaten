@@ -34,6 +34,7 @@ classifiers = [
 dependencies = [
     "httpx>=0.27",
     "polars>=1.20",
+    "pyarrow>=18",
     "rich>=13.7",
 ]
 
@@ -63,6 +64,11 @@ addopts = ["--strict-markers"]
 [tool.mypy]
 strict = true
 files = ["src", "tests", "analysis", ".github/scripts"]
+
+# pyarrow ships no type hints.
+[[tool.mypy.overrides]]
+module = ["pyarrow", "pyarrow.*"]
+ignore_missing_imports = true
 
 # Only the tests use them, to validate datapackage.json; neither ships type hints.
 [[tool.mypy.overrides]]

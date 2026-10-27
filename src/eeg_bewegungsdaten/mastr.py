@@ -58,8 +58,8 @@ from eeg_bewegungsdaten.paths import (
     clean_dir,
     output_paths,
     utc_now,
-    write_atomic,
     write_json,
+    write_parquet,
 )
 from eeg_bewegungsdaten.progress import Progress
 from eeg_bewegungsdaten.schema import CLEAN_SCHEMA, OutdatedFileError, check_columns
@@ -604,7 +604,7 @@ def link_file(
         "created_at": utc_now(),
         **tool_info(),
     }
-    write_atomic(paths.mastr, linked.select(MASTR_SCHEMA.names()).cast(MASTR_SCHEMA).write_parquet)
+    write_parquet(paths.mastr, [linked.select(MASTR_SCHEMA.names()).cast(MASTR_SCHEMA)])
     write_json(paths.mastr_report, report)
     return report
 

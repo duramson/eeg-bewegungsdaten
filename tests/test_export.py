@@ -8,6 +8,7 @@ from typing import Any
 
 import jsonschema
 import polars as pl
+import pyarrow.parquet as pq
 import pytest
 from oemetadata.v2.v20.schema import OEMETADATA_V20_SCHEMA
 
@@ -120,6 +121,24 @@ def test_export_keeps_the_clean_rows(data_dir: Path) -> None:
         for uenb in ("50hertz", "amprion", "transnetbw")
     ).drop("anlagenschluessel")
     assert read(data_dir, 2025).select(clean.columns).equals(clean)
+
+
+def test_every_layer_stores_zeile_delta_encoded(data_dir: Path, db: Path) -> None:
+    # A line for the quarantine
+    add_files(data_dir, db, {(2023, "amprion"): [row(key=KEY_A), row(key=KEY_A, form="9")]})
+    export(data_dir)
+
+    layers: set[str] = set()
+    for path in data_dir.rglob("*.parquet"):
+        if path.name == "anlage_id.parquet":
+            continue
+        meta = pq.read_metadata(path)
+        zeile = [meta.schema.column(i).path for i in range(meta.num_columns)].index("zeile")
+        for i in range(meta.num_row_groups):
+            if meta.row_group(i).num_rows:
+                assert "DELTA_BINARY_PACKED" in meta.row_group(i).column(zeile).encodings, path
+                layers.add(path.relative_to(data_dir).parts[0])
+    assert layers == {"text", "clean", "quarantine", "mastr", "export"}
 
 
 def test_export_holds_no_anlagenschluessel(data_dir: Path) -> None:

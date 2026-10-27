@@ -36,8 +36,8 @@ from eeg_bewegungsdaten.paths import (
     staged,
     text_dir,
     utc_now,
-    write_atomic,
     write_json,
+    write_parquet,
     write_pending,
 )
 from eeg_bewegungsdaten.progress import Progress
@@ -268,8 +268,8 @@ def ingest(
 
 
 def _merge(parts: Iterable[Path], target: Path) -> None:
-    """Concatenate Parquet parts into `target` in a streaming way, replacing it atomically."""
-    write_atomic(target, pl.scan_parquet(list(parts)).sink_parquet)
+    """Concatenate Parquet parts into `target` one part at a time, replacing it atomically."""
+    write_parquet(target, (pl.read_parquet(part) for part in parts))
 
 
 def scan(data_dir: Path | None = None, *, layer: Layer = "clean") -> pl.LazyFrame:
