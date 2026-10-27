@@ -141,6 +141,15 @@ def test_every_layer_stores_zeile_delta_encoded(data_dir: Path, db: Path) -> Non
     assert layers == {"text", "clean", "quarantine", "mastr", "export"}
 
 
+def test_export_describes_its_columns_in_the_parquet_file(data_dir: Path) -> None:
+    export(data_dir)
+
+    schema = pq.read_schema(data_dir / "export" / "eeg-bewegungsdaten-2025.parquet")
+    descriptions = {field.name: field.metadata[b"description"].decode() for field in schema}
+    assert descriptions == {c.name: c.description for c, _ in describe_export(EXPORT_SCHEMA)}
+    assert read(data_dir, 2025).schema == EXPORT_SCHEMA
+
+
 def test_export_holds_no_anlagenschluessel(data_dir: Path) -> None:
     export(data_dir)
 

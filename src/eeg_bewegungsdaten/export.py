@@ -37,6 +37,7 @@ from typing import Any
 import polars as pl
 
 from eeg_bewegungsdaten._version import tool_info, tool_text
+from eeg_bewegungsdaten.columns import describe_export
 from eeg_bewegungsdaten.datacard import DATACARD, datacard, enumerate_words, is_datacard
 from eeg_bewegungsdaten.datapackage import DATAPACKAGE_JSON, Contributor, datapackage
 from eeg_bewegungsdaten.links import PAGE_URL, UENB, UENB_NAMES
@@ -208,11 +209,13 @@ def export(
                     progress(written, len(files))
             # Written once and read often: a higher level and larger row groups than the other
             # files make the export of 2025 a tenth smaller and take twice as long to write.
+            # The descriptions of the columns travel with the file.
             write_parquet(
                 path,
                 (pl.read_parquet(part) for part in parts),
                 compression_level=9,
                 row_group_rows=1024**2,
+                descriptions={c.name: c.description for c, _ in describe_export(EXPORT_SCHEMA)},
             )
         finally:
             shutil.rmtree(work, ignore_errors=True)

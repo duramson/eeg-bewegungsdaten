@@ -6,11 +6,12 @@ import datetime as dt
 import itertools
 import json
 import os
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any, NamedTuple
 
 import polars as pl
+import pyarrow as pa
 import pyarrow.parquet as pq
 
 from eeg_bewegungsdaten.schema import OutdatedFileError
@@ -126,20 +127,27 @@ def write_parquet(
     *,
     compression_level: int = 3,
     row_group_rows: int = ROW_GROUP_ROWS,
+    descriptions: Mapping[str, str] | None = None,
 ) -> None:
     """Write `frames`, which share one schema, one after the other into the Parquet file `path`,
     so that only one frame and one row group are in memory; see `write_atomic`.
 
     The columns are compressed with zstd at `compression_level` and dictionary-encoded, except
     `zeile`: line numbers mostly rise by one, so delta encoding stores them in almost no space.
-    polars cannot choose the encoding per column, so pyarrow writes the file."""
+    polars cannot choose the encoding per column, so pyarrow writes the file. `descriptions`
+    (column name -> text) go into the Arrow schema of the file, as metadata of each column."""
 
     def write(tmp: Path) -> None:
         tables = (group.to_arrow() for group in _row_groups(frames, row_group_rows))
         first = next(tables)
+        schema = first.schema
+        if descriptions is not None:
+            schema = pa.schema(
+                field.with_metadata({"description": descriptions[field.name]}) for field in schema
+            )
         with pq.ParquetWriter(
             tmp,
-            first.schema,
+            schema,
             compression="zstd",
             compression_level=compression_level,
             use_dictionary=[name for name in first.column_names if name != "zeile"],
