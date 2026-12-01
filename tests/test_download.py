@@ -741,6 +741,24 @@ def test_archive_path_refuses_a_subfolder_symlink_to_outside(
         archive_path(data, link)
 
 
+def test_archive_path_resolves_only_folders_that_exist(
+    tmp_path: Path, link: DownloadLink, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # On Windows, `resolve()` of a path whose folder another thread creates meanwhile can return
+    # it with the prefix \\?\, outside the archive. The parts of a split upload share a folder,
+    # so one of them failed now and then while they downloaded at the same time.
+    resolve = Path.resolve
+
+    def racing(self: Path, strict: bool = False) -> Path:
+        return resolve(self, strict=True) if strict else tmp_path / "elsewhere" / self.name
+
+    monkeypatch.setattr(Path, "resolve", racing)
+    data = tmp_path / "data"
+    assert archive_path(data, link).is_relative_to(data / "raw")
+    (data / "raw").mkdir(parents=True)
+    assert archive_path(data, link).is_relative_to(data / "raw")
+
+
 def test_current_page_link_uses_its_known_wayback_copy(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

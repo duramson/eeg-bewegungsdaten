@@ -118,9 +118,24 @@ def archive_path(data_dir: Path, link: DownloadLink) -> Path:
     else:
         folder = raw_dir(data_dir) / str(link.year) / str(link.uenb)
     path = folder / file_id / link.filename
-    if not path.resolve().is_relative_to(raw_dir(data_dir).resolve()):
+    if not _real_path(path).is_relative_to(_real_path(raw_dir(data_dir))):
         raise DownloadError(f"Download path leaves the archive: {path}")
     return path
+
+
+def _real_path(path: Path) -> Path:
+    """`path` with the symlinks of its folders that exist resolved, the rest as written.
+
+    Not `path.resolve()`: on Windows it can return a path with the prefix `\\\\?\\` while another
+    thread creates one of its folders, as the threads of `download_all` do for the parts of a
+    split upload. Such a path is not inside the archive, and the download failed now and then.
+    """
+    # Absolute, with `..` removed, by the text alone: `resolve()` is what to avoid here.
+    path = Path(os.path.abspath(path))  # noqa: PTH100
+    existing = path
+    while not existing.exists() and existing != existing.parent:
+        existing = existing.parent
+    return existing.resolve(strict=True) / path.relative_to(existing)
 
 
 def _short_hash(text: str) -> str:
