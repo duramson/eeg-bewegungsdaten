@@ -38,7 +38,7 @@ uvx --from "git+https://github.com/OpenEnergyPlatform/open-MaStR@develop" python
 ## Run the match
 
 ```bash
-uv run eeg-bewegungsdaten mastr
+eeg-bewegungsdaten mastr
 ```
 
 - `mastr` matches all clean files, or those chosen with `--year` and `--uenb`. For the bridge
