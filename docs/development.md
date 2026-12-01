@@ -18,7 +18,7 @@ sources. They are not part of the package and need the data folder.
 
 Pull request titles follow Conventional Commits; see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-Four GitHub Actions workflows are in `.github/workflows`:
+Five GitHub Actions workflows are in `.github/workflows`:
 
 - `ci.yml` runs the pre-commit hooks, mypy and pytest on Python 3.10 to 3.14, and pytest with
   the lowest supported versions (Python 3.10, polars 1.20.0, httpx 0.27.0, pyarrow 18.0.0). It
@@ -33,5 +33,24 @@ Four GitHub Actions workflows are in `.github/workflows`:
   the previous year is missing. It never opens a title twice.
   `uv run python .github/scripts/data_issues.py --dry-run` shows what it would open today.
 - `pr-title.yml` checks that the title of every pull request follows Conventional Commits.
+- `publish.yml` builds the package when a release is published and uploads it to PyPI; see
+  [Release](#release).
 
 The workflows pin their actions by commit. Dependabot proposes updates once a month.
+
+## Release
+
+Versions follow [Semantic Versioning](https://semver.org/); before 1.0, a minor version may
+change commands, options and columns. Between two releases, `main` carries the next version
+with `.dev0`, such as `0.2.0.dev0`.
+
+1. A pull request `chore: release 0.2.0` sets the version (`uv version 0.2.0`), moves the
+   changes under `Unreleased` in `CHANGELOG.md` to a section with the version and the date, and
+   sets `version` and `date-released` in `CITATION.cff`.
+2. After the merge, publish a release on GitHub with the tag `v0.2.0` on that commit and the
+   section of the changelog as notes:
+   `gh release create v0.2.0 --target <commit> --title 0.2.0 --notes-file <notes>`.
+3. `publish.yml` checks that the tag names the version, builds the package and uploads it to
+   PyPI once a maintainer approves the environment `pypi`. Zenodo archives the release and
+   gives it a DOI.
+4. A pull request `chore: start 0.3.0.dev0` sets the next version.
