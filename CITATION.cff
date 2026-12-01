@@ -8,6 +8,8 @@ authors:
     given-names: "Cedrik"
     alias: "@duramson"
     orcid: "https://orcid.org/0009-0004-3160-0815"
+version: "0.1.0"
+date-released: "2026-12-01"
 repository-code: "https://github.com/duramson/eeg-bewegungsdaten"
 license: AGPL-3.0-or-later
 keywords:
