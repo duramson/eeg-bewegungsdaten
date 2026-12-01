@@ -1,6 +1,6 @@
 [project]
 name = "eeg-bewegungsdaten"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Download, archive and clean the EEG-Bewegungsdaten (per-plant EEG payments) of the four German TSOs and match them with the Marktstammdatenregister"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
@@ -19,7 +19,7 @@ keywords = [
     "polars",
 ]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
@@ -45,6 +45,7 @@ eeg-bewegungsdaten = "eeg_bewegungsdaten.cli:main"
 Repository = "https://github.com/duramson/eeg-bewegungsdaten"
 Documentation = "https://github.com/duramson/eeg-bewegungsdaten/tree/main/docs"
 Issues = "https://github.com/duramson/eeg-bewegungsdaten/issues"
+Changelog = "https://github.com/duramson/eeg-bewegungsdaten/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]

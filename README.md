@@ -9,7 +9,8 @@ keys.
 
 > This project is unofficial and not affiliated with netztransparenz.de or the TSOs.
 
-Status: alpha. Commands, options and columns may still change between versions.
+Status: alpha. Commands, options and columns may still change between versions; the
+[changelog][changelog] lists every change.
 
 The files hold personal data and have no settled license. Read the
 [data license][data-license] before you download older years or share anything derived
@@ -123,6 +124,7 @@ Copyright (C) 2026 Cedrik Theesen. The code is under the
 [data license][data-license].
 
 <!-- Absolute links, so that they also work on PyPI -->
+[changelog]: https://github.com/duramson/eeg-bewegungsdaten/blob/main/CHANGELOG.md
 [contributing]: https://github.com/duramson/eeg-bewegungsdaten/blob/main/CONTRIBUTING.md
 [license]: https://github.com/duramson/eeg-bewegungsdaten/blob/main/LICENSE
 [analysis]: https://github.com/duramson/eeg-bewegungsdaten/blob/main/analysis/README.md
