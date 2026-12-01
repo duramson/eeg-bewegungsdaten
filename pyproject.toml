@@ -43,6 +43,8 @@ eeg-bewegungsdaten = "eeg_bewegungsdaten.cli:main"
 
 [project.urls]
 Repository = "https://github.com/duramson/eeg-bewegungsdaten"
+Documentation = "https://github.com/duramson/eeg-bewegungsdaten/tree/main/docs"
+Issues = "https://github.com/duramson/eeg-bewegungsdaten/issues"
 
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]

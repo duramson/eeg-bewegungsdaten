@@ -7,7 +7,7 @@ before you share it. Whoever needs the plant keys, for example to retrace the ma
 MaStR, can build the data from the source files with `download`, `ingest` and `mastr`.
 
 ```bash
-uv run eeg-bewegungsdaten export
+eeg-bewegungsdaten export
 ```
 
 - Run `ingest` and `mastr` first. `export` reads only `clean` and `mastr`. It never reads
