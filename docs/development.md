@@ -21,8 +21,8 @@ Pull request titles follow Conventional Commits; see [CONTRIBUTING.md](../CONTRI
 Four GitHub Actions workflows are in `.github/workflows`:
 
 - `ci.yml` runs the pre-commit hooks, mypy and pytest on Python 3.10 to 3.14, and pytest with
-  the lowest supported versions (Python 3.10, polars 1.20.0, httpx 0.27.0). It runs on every
-  push to `main` and on every pull request.
+  the lowest supported versions (Python 3.10, polars 1.20.0, httpx 0.27.0, pyarrow 18.0.0). It
+  runs on every push to `main` and on every pull request.
 - `live.yml` runs `pytest --live -m live` every Monday. It loads only the HTML page, never the
   data files. If the weekly check fails, it opens an issue, or comments on the one already open.
 - `data-issues.yml` opens the issues for the yearly upkeep, with the label `data <year>`. It

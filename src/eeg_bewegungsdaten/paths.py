@@ -3,15 +3,23 @@
 from __future__ import annotations
 
 import datetime as dt
+import itertools
 import json
 import os
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any, NamedTuple
+
+import polars as pl
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 from eeg_bewegungsdaten.schema import OutdatedFileError
 
 ENV_VAR = "EEG_BEWEGUNGSDATEN_DIR"
+# Rows per row group of the Parquet files, polars' default. Larger row groups make the files
+# smaller, but take more memory to write: `ingest` would need more than 2 GB with 1024².
+ROW_GROUP_ROWS = 512**2
 
 
 class Outputs(NamedTuple):
@@ -111,6 +119,58 @@ def write_text(path: Path, text: str) -> None:
 
 def write_json(path: Path, data: Any) -> None:
     write_text(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+def write_parquet(
+    path: Path,
+    frames: Iterable[pl.DataFrame],
+    *,
+    compression_level: int = 3,
+    row_group_rows: int = ROW_GROUP_ROWS,
+    descriptions: Mapping[str, str] | None = None,
+) -> None:
+    """Write `frames`, which share one schema, one after the other into the Parquet file `path`,
+    so that only one frame and one row group are in memory; see `write_atomic`.
+
+    The columns are compressed with zstd at `compression_level` and dictionary-encoded, except
+    `zeile`: line numbers mostly rise by one, so delta encoding stores them in almost no space.
+    polars cannot choose the encoding per column, so pyarrow writes the file. `descriptions`
+    (column name -> text) go into the Arrow schema of the file, as metadata of each column."""
+
+    def write(tmp: Path) -> None:
+        tables = (group.to_arrow() for group in _row_groups(frames, row_group_rows))
+        first = next(tables)
+        schema = first.schema
+        if descriptions is not None:
+            schema = pa.schema(
+                field.with_metadata({"description": descriptions[field.name]}) for field in schema
+            )
+        with pq.ParquetWriter(
+            tmp,
+            schema,
+            compression="zstd",
+            compression_level=compression_level,
+            use_dictionary=[name for name in first.column_names if name != "zeile"],
+            column_encoding={"zeile": "DELTA_BINARY_PACKED"},
+        ) as writer:
+            for table in itertools.chain([first], tables):
+                writer.write_table(table, row_group_size=row_group_rows)
+
+    write_atomic(path, write)
+
+
+def _row_groups(frames: Iterable[pl.DataFrame], rows: int) -> Iterator[pl.DataFrame]:
+    """`frames` joined and cut into frames of `rows` rows. The last one holds the rest; it is
+    empty only if all frames are."""
+    rest: pl.DataFrame | None = None
+    for frame in frames:
+        rest = frame if rest is None else pl.concat([rest, frame])
+        while rest.height > rows:
+            yield rest.head(rows)
+            rest = rest.slice(rows)
+    if rest is None:
+        raise ValueError("Nothing to write")
+    yield rest
 
 
 def staged(path: Path) -> Path:

@@ -18,9 +18,9 @@ from them.
 ## Prerequisites
 
 - Python 3.10 or newer and [uv](https://docs.astral.sh/uv/).
-- Disk space: about 5 GB in the data folder for all years (1 GB of downloaded files), and about
+- Disk space: about 4.3 GB in the data folder for all years (1 GB of downloaded files), and about
   10 GB for the MaStR database that `mastr` needs.
-- Memory: up to 4.2 GB for `mastr` and 4 GB for `export`; `ingest` needs 1.3 GB at most.
+- Memory: up to 4.2 GB for `mastr` and 5 GB for `export`; `ingest` needs 1.3 GB at most.
 - No account: neither netztransparenz.de nor the MaStR asks for one.
 
 ## Install
@@ -53,7 +53,7 @@ reads every year that `ingest` wrote, for its [bridge](docs/mastr.md#the-bridge)
    uv run eeg-bewegungsdaten ingest
    ```
 
-   About two minutes (15 seconds for 2025); writes about 2.3 GB. It prints rows, clean rows and
+   About three minutes (25 seconds for 2025); writes about 1.9 GB. It prints rows, clean rows and
    quarantined lines per upload, with the error codes of the quarantine.
 
 3. **Build the MaStR database** with [open-MaStR](https://github.com/OpenEnergyPlatform/open-MaStR),
@@ -74,7 +74,7 @@ reads every year that `ingest` wrote, for its [bridge](docs/mastr.md#the-bridge)
    uv run eeg-bewegungsdaten mastr
    ```
 
-   About four minutes (two for 2025); writes about 450 MB. It prints the share of rows and of EEG
+   About four minutes (two for 2025); writes about 270 MB. It prints the share of rows and of EEG
    payments matched, per year and TSO.
 
 5. **Export** a dataset to share. Needs step 4.
@@ -83,7 +83,7 @@ reads every year that `ingest` wrote, for its [bridge](docs/mastr.md#the-bridge)
    uv run eeg-bewegungsdaten export
    ```
 
-   About 20 seconds; writes 1.35 GB (226 MB for 2025). It prints rows, plants, the share matched
+   About 75 seconds; writes 1.06 GB (176 MB for 2025). It prints rows, plants, the share matched
    and the file size per year. Read [Pseudonymous, not anonymous](docs/export.md#pseudonymous-not-anonymous)
    before you share it.
 

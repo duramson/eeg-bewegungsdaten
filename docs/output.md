@@ -41,9 +41,10 @@ The Parquet files form three layers:
 - `clean`: the lines of `text` that can be read, trimmed, typed and marked with `hinweise`.
 - `quarantine`: the lines of `text` that cannot be read, with an error code.
 
-`ingest` writes all three in one pass. For 2025, `text` takes 185 MB, about as much as
-`clean`; for all years both take about 1 GB. Files with a column that is not kept (row numbers
-and the like, see `rohzeile` below) keep the whole line and are up to twice as large.
+`ingest` writes all three in one pass. For 2025, `text` takes 147 MB, about as much as
+`clean`; for all years `text` takes 970 MB and `clean` 900 MB. Files with a column that is not
+kept (row numbers and the like, see `rohzeile` below) keep the whole line and are up to twice as
+large.
 
 With polars:
 

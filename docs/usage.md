@@ -41,7 +41,7 @@ uv run eeg-bewegungsdaten verify
   adds the full SHA-256 and path.
   Without a terminal, only these lines and the summary are printed, on stderr.
 - `ingest` reads the newest upload per year and TSO and writes the Parquet files. It takes
-  about 15 seconds for 2025 and about two minutes for all years on a current laptop, with
+  about 25 seconds for 2025 and about three minutes for all years on a current laptop, with
   1.3 GB of memory at most. After an update of the tool, run it again for all years, so that every
   Parquet file has the same columns. It shows the same kind of display as `download`, with the
   bytes of CSV read per upload, and prints rows, clean rows, quarantine and codes per upload.

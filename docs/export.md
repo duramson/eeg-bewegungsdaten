@@ -18,7 +18,9 @@ uv run eeg-bewegungsdaten export
   refused if any clean file was changed, added or removed since, or if its report does not
   list them, as in reports of earlier versions. Then run `mastr` for all years again.
 - It writes one file per year with the rows of all TSOs:
-  `~/.eeg-bewegungsdaten/export/eeg-bewegungsdaten-<year>.parquet`.
+  `~/.eeg-bewegungsdaten/export/eeg-bewegungsdaten-<year>.parquet`. Each file holds the
+  description of every column in its Arrow schema, which pyarrow shows:
+  `pyarrow.parquet.read_schema(path).field("strommenge").metadata`.
 - `sources.txt` and `sources.json` hold the source notes for the EEG data and for the MaStR,
   with the date of the MaStR export. They also list the source files with their SHA-256, and
   name the version of the tool and, for a build from a git checkout, its commit.
@@ -35,7 +37,8 @@ uv run eeg-bewegungsdaten export
 - `--year 2025` exports only that year. `--out <folder>` writes to another folder. A folder
   with the export of other years is refused, so that the source notes always fit the files. So
   is a folder with a `README.md` that `export` did not write.
-- For all years it takes about 20 seconds and up to 4 GB of memory.
+- For all years it takes about 75 seconds and up to 5 GB of memory. The files take 1.06 GB,
+  176 MB of them for 2025.
 
 ## Columns of the export
 
