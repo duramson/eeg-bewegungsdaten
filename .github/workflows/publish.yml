@@ -1,0 +1,62 @@
+name: Publish
+
+# Builds the package when a release is published on GitHub and uploads it to PyPI. PyPI trusts
+# this workflow in the environment `pypi` (trusted publishing), so no token is stored. The same
+# release makes Zenodo archive the repository. See "Release" in docs/development.md.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+env:
+  # Same uv as in ci.yml
+  UV_VERSION: "0.13.1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Check that the tag names the version of the package
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(uv version --short)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag $TAG does not name the version $version"
+            exit 1
+          fi
+      - run: uv build
+      # Fails if PyPI could not show the README as the description
+      - run: uvx twine@7.0.0 check --strict dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The environment can ask a maintainer to approve the upload.
+    environment:
+      name: pypi
+      url: https://pypi.org/project/eeg-bewegungsdaten/
+    permissions:
+      id-token: write # for trusted publishing and the attestations of the files
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
