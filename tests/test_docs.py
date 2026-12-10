@@ -10,6 +10,7 @@ import polars as pl
 import pytest
 
 from eeg_bewegungsdaten.columns import COLUMNS
+from eeg_bewegungsdaten.datapackage import REPOSITORY
 from eeg_bewegungsdaten.export import EXPORT_SCHEMA
 from eeg_bewegungsdaten.mastr import MASTR_SCHEMA
 from eeg_bewegungsdaten.schema import CLEAN_SCHEMA, QUARANTINE_SCHEMA, TEXT_SCHEMA
@@ -54,10 +55,25 @@ def test_every_link_leads_somewhere(path: Path) -> None:
 
 def test_every_page_of_docs_is_linked_from_the_readme() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    linked = {target.partition("#")[0] for target in links(readme)}
+    linked = {
+        target.removeprefix(f"{REPOSITORY}/blob/main/").partition("#")[0]
+        for target in links(readme)
+    }
     assert sorted(f"docs/{path.name}" for path in DOCS_DIR.glob("*.md")) == sorted(
         target for target in linked if target.startswith("docs/")
     )
+
+
+def test_the_readme_links_only_absolute() -> None:
+    # PyPI shows the README as the description of the package, where a relative link leads
+    # nowhere. Links to a section of the README itself are fine.
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    relative = [
+        target
+        for target in links(readme)
+        if not re.match(r"[a-z]+:", target) and not target.startswith("#")
+    ]
+    assert relative == []
 
 
 def test_the_readme_keeps_the_anchors_of_the_moved_sections() -> None:

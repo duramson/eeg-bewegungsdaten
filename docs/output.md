@@ -30,7 +30,7 @@ holds the source files, line counts, all codes with counts, the sums of the numb
 per CSV file, its header, its blank lines and its empty amounts.
 
 The `.meta.json` files, the reports and `sources.json` of the export record the version of the
-tool as `tool_version`. Before a release it is the same for every commit. So when the tool runs
+tool as `tool_version`. Between two releases it is the same for every commit. So when the tool runs
 from a git checkout, they also record the commit as `tool_commit`, and as `tool_dirty` whether
 tracked files differed from it. For an installed package both are null.
 

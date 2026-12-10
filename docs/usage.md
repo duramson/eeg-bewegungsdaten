@@ -3,12 +3,12 @@
 The [quick start](../README.md#quick-start) shows the order of a first run.
 
 ```bash
-uv run eeg-bewegungsdaten links
-uv run eeg-bewegungsdaten download
-uv run eeg-bewegungsdaten ingest
-uv run eeg-bewegungsdaten mastr
-uv run eeg-bewegungsdaten export
-uv run eeg-bewegungsdaten verify
+eeg-bewegungsdaten links
+eeg-bewegungsdaten download
+eeg-bewegungsdaten ingest
+eeg-bewegungsdaten mastr
+eeg-bewegungsdaten export
+eeg-bewegungsdaten verify
 ```
 
 - `links` lists the files on the page and the known files of earlier years. The download URLs
@@ -56,13 +56,13 @@ uv run eeg-bewegungsdaten verify
 
 `--year 2025` and `--uenb amprion` limit `download`, `ingest` and `mastr`; both can be
 repeated. `--year` also limits `export`. `-v` before the command prints more detail.
-`uv run eeg-bewegungsdaten <command> --help` lists the options of each command.
+`eeg-bewegungsdaten <command> --help` lists the options of each command.
 
 ## Data folder
 
 The data folder is `~/.eeg-bewegungsdaten`. Change it with the environment variable
 `EEG_BEWEGUNGSDATEN_DIR`, or with `--data-dir` before the command:
-`uv run eeg-bewegungsdaten --data-dir /path/to/data ingest`.
+`eeg-bewegungsdaten --data-dir /path/to/data ingest`.
 
 ## How downloads are kept safe
 
